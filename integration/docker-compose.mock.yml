@@ -1,7 +1,8 @@
 services:
   mock-dawarich:
     build:
-      context: ./mock-dawarich
+      context: ..
+      dockerfile: integration/mock-dawarich/Dockerfile
     environment:
       MOCK_DAWARICH_API_KEY: replace-me
     ports:

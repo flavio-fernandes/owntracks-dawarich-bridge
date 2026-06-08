@@ -13,9 +13,9 @@ The bridge will receive OwnTracks HTTP payloads, forward normal `_type:
 "location"` points to Dawarich, and create a Dawarich Place when an OwnTracks
 location payload includes a non-empty `poi` field.
 
-This repository is currently scaffolded for implementation on a development
-host with Go and Docker available. See [DESIGN.md](DESIGN.md) and
-[docs/development-handoff.md](docs/development-handoff.md) before coding.
+This repository now contains the v1 bridge implementation, focused unit tests,
+and a mock Dawarich integration path. See [DESIGN.md](DESIGN.md) for the
+current behavior contract and remaining open Dawarich-specific decisions.
 
 ## Security Posture
 
@@ -36,7 +36,7 @@ Default security goals:
 - Keep query-token authentication disabled by default.
 - Keep secrets out of git.
 
-## Planned Endpoints
+## Endpoints
 
 - `GET /healthz`: health check, unauthenticated.
 - `POST /owntracks`: OwnTracks HTTP ingest endpoint, authenticated by default.
@@ -53,7 +53,7 @@ DEDUPE_RADIUS_METERS=150
 
 ## Authentication
 
-The v1 bridge should accept these auth methods:
+The v1 bridge accepts these auth methods:
 
 1. `Authorization: Bearer <BRIDGE_TOKEN>`
 2. `Authorization: Basic base64("<BASIC_AUTH_USERNAME>:<BRIDGE_TOKEN>")`
@@ -113,15 +113,14 @@ history, shell history, and monitoring tools.
 
 ## Dawarich Behavior
 
-Normal OwnTracks location payloads should be forwarded unchanged as much as
-possible:
+Normal OwnTracks location payloads are forwarded unchanged as much as possible:
 
 ```text
 POST ${DAWARICH_URL}/api/v1/owntracks/points?api_key=${DAWARICH_API_KEY}
 ```
 
-When the payload contains a non-empty `poi` string, the bridge should dedupe and
-then create a Dawarich Place:
+When the payload contains a non-empty `poi` string, the bridge dedupes and then
+creates a Dawarich Place:
 
 ```text
 GET  ${DAWARICH_URL}/api/v1/places?api_key=${DAWARICH_API_KEY}
@@ -146,10 +145,10 @@ cp .env.example .env
 scripts/test.sh
 ```
 
-After the bridge is implemented, run the mock integration:
+Run the mock integration:
 
 ```bash
-scripts/smoke-mock-dawarich.sh
+integration/scripts/smoke-mock-dawarich.sh
 ```
 
 ## Build
@@ -163,6 +162,9 @@ Expected binary:
 ```text
 dist/owntracks-dawarich-bridge
 ```
+
+Codex/sandbox note: if Go cannot create its default build cache under
+`/home/ff/.cache/go-build`, rerun checks with `GOCACHE=/tmp/go-build`.
 
 ## Run Locally
 
@@ -208,13 +210,13 @@ location = /owntracks-poi {
 
 ## Systemd
 
-Planned binary path:
+Binary path:
 
 ```text
 /usr/local/bin/owntracks-dawarich-bridge
 ```
 
-Planned env file:
+Env file:
 
 ```text
 /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env

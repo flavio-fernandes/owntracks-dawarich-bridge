@@ -5,8 +5,9 @@ Update it whenever implementation decisions change.
 
 ## Status
 
-Scaffold only. The Go implementation, unit tests, and Docker integrations are
-pending and should be completed on a development host with Go and Docker.
+V1 bridge implementation is present with focused unit coverage and a mock
+Dawarich integration. Real Dawarich compose remains intentionally pending until
+current upstream Dawarich deployment docs are inspected.
 
 ## Goals
 
@@ -302,6 +303,11 @@ Mock integration should provide a small Go mock Dawarich service with:
 
 It should validate `api_key`, store places in memory, and support deterministic
 smoke tests.
+
+The mock Dawarich Docker build should use the repository root as its build
+context and `integration/mock-dawarich/Dockerfile` as its Dockerfile. The mock
+package depends on the root `go.mod`; using only `integration/mock-dawarich` as
+the context will fail during `go build`.
 
 Real Dawarich integration should inspect current upstream Dawarich docs before
 implementation. Do not guess blindly. Keep it explicitly non-production and

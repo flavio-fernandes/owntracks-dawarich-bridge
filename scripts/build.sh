@@ -9,7 +9,7 @@ if ! command -v go >/dev/null 2>&1; then
 fi
 
 if [ ! -f cmd/owntracks-dawarich-bridge/main.go ]; then
-  echo "cmd/owntracks-dawarich-bridge/main.go is not implemented yet." >&2
+  echo "cmd/owntracks-dawarich-bridge/main.go is missing." >&2
   exit 1
 fi
 
