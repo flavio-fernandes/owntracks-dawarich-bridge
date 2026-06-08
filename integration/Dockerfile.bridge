@@ -1,11 +1,15 @@
-# Placeholder Dockerfile for the bridge integration image.
-# Implement after cmd/owntracks-dawarich-bridge/main.go exists.
 FROM golang:1.22-bookworm AS build
 WORKDIR /src
-COPY . .
-RUN go build -o /out/owntracks-dawarich-bridge ./cmd/owntracks-dawarich-bridge
+COPY go.mod ./
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags "-s -w" \
+  -o /out/owntracks-dawarich-bridge ./cmd/owntracks-dawarich-bridge
 
 FROM debian:bookworm-slim
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /out/owntracks-dawarich-bridge /usr/local/bin/owntracks-dawarich-bridge
 USER 65532:65532
 ENTRYPOINT ["/usr/local/bin/owntracks-dawarich-bridge"]

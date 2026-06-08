@@ -9,10 +9,15 @@ Docker to verify.
 - Living design spec: [../DESIGN.md](../DESIGN.md)
 - Security notes: [../SECURITY.md](../SECURITY.md)
 - README with operational expectations: [../README.md](../README.md)
+- Production secret-generation guidance:
+  [../README.md#production-secrets](../README.md#production-secrets)
 - Package layout matching the intended production project.
 - Scripts for build, test, local run, and mock integration.
 - GitHub Actions CI that runs Go checks/builds and the mock Dawarich smoke test
   on pushes, pull requests, and manual dispatches.
+- GitHub Actions Docker publishing that pushes
+  `ghcr.io/flavio-fernandes/owntracks-dawarich-bridge:latest` after merges to
+  `main`.
 
 ## Local Tool Requirements
 
@@ -70,6 +75,19 @@ Rejected:
 - Query token when disabled.
 
 All failures return the same sanitized `401` body.
+
+## Production Secret Notes
+
+Keep the docs aligned around these rules:
+
+- Generate `BRIDGE_TOKEN` with a secure random command such as
+  `openssl rand -hex 32`.
+- Obtain `DAWARICH_API_KEY` from Dawarich; do not invent or commit one.
+- Keep `.env` and the systemd env file at `0600`.
+- Keep `ALLOW_QUERY_TOKEN=false` for production unless compatibility requires
+  it.
+- Never add real tokens, API keys, private domains, or live coordinates to this
+  repository.
 
 ## Lessons Learned
 
@@ -131,6 +149,10 @@ Jobs:
   `integration/scripts/smoke-mock-dawarich.sh` and
   `integration/scripts/smoke-real-dawarich.sh` with Docker Compose after the Go
   job passes.
+
+The workflow at [../.github/workflows/docker.yml](../.github/workflows/docker.yml)
+publishes a multi-architecture bridge image to GitHub Container Registry on
+pushes to `main` and on manual dispatch.
 
 Keep CI pointed at the local scripts where possible. That way a failing PR and
 a failing developer-machine run speak the same language.
