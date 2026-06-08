@@ -1,0 +1,22 @@
+[Unit]
+Description=OwnTracks to Dawarich bridge
+Documentation=https://github.com/flavio-fernandes/owntracks-dawarich-bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=owntracks-dawarich-bridge
+Group=owntracks-dawarich-bridge
+EnvironmentFile=/etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
+ExecStart=/usr/local/bin/owntracks-dawarich-bridge
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/tmp
+
+[Install]
+WantedBy=multi-user.target

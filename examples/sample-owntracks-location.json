@@ -1,0 +1,11 @@
+{
+  "_type": "location",
+  "lat": 42.000001,
+  "lon": -71.000001,
+  "tst": 1710000000,
+  "tid": "ff",
+  "acc": 12,
+  "poi": "Example Test Place",
+  "inregions": [],
+  "inrids": []
+}

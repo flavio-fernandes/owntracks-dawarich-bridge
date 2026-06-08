@@ -1,0 +1,20 @@
+.env
+*.env.local
+bridge.env
+secrets*
+tmp/
+dist/
+coverage.out
+coverage.html
+
+# Go/editor/runtime noise
+*.test
+*.log
+.idea/
+.vscode/
+.DS_Store
+
+# Docker/runtime state
+integration/**/data/
+integration/**/volumes/
+docker-compose.override.yml

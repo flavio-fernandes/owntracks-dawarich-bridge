@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Check formatting
+        run: |
+          if find . -name '*.go' -print -quit | grep -q .; then
+            test -z "$(gofmt -l .)"
+          else
+            echo "No Go files yet; scaffold-only commit."
+          fi
+
+      - name: Vet
+        run: |
+          if find . -name '*.go' -print -quit | grep -q .; then
+            go vet ./...
+          else
+            echo "No Go files yet; skipping vet."
+          fi
+
+      - name: Test
+        run: |
+          if find . -name '*.go' -print -quit | grep -q .; then
+            go test ./...
+          else
+            echo "No Go files yet; skipping tests."
+          fi
+
+      - name: Build Linux amd64
+        run: |
+          if [ -f cmd/owntracks-dawarich-bridge/main.go ]; then
+            GOOS=linux GOARCH=amd64 go build -o dist/owntracks-dawarich-bridge-linux-amd64 ./cmd/owntracks-dawarich-bridge
+          else
+            echo "Main package not implemented yet; skipping build."
+          fi
+
+      - name: Build Linux arm64
+        run: |
+          if [ -f cmd/owntracks-dawarich-bridge/main.go ]; then
+            GOOS=linux GOARCH=arm64 go build -o dist/owntracks-dawarich-bridge-linux-arm64 ./cmd/owntracks-dawarich-bridge
+          else
+            echo "Main package not implemented yet; skipping build."
+          fi
+
+      - name: Build Darwin arm64
+        run: |
+          if [ -f cmd/owntracks-dawarich-bridge/main.go ]; then
+            GOOS=darwin GOARCH=arm64 go build -o dist/owntracks-dawarich-bridge-darwin-arm64 ./cmd/owntracks-dawarich-bridge
+          else
+            echo "Main package not implemented yet; skipping build."
+          fi

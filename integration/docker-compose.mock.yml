@@ -1,0 +1,24 @@
+services:
+  mock-dawarich:
+    build:
+      context: ./mock-dawarich
+    environment:
+      MOCK_DAWARICH_API_KEY: replace-me
+    ports:
+      - "127.0.0.1:33080:8080"
+
+  owntracks-dawarich-bridge:
+    build:
+      context: ..
+      dockerfile: integration/Dockerfile.bridge
+    environment:
+      LISTEN_ADDR: 0.0.0.0:3010
+      DAWARICH_URL: http://mock-dawarich:8080
+      DAWARICH_API_KEY: replace-me
+      BRIDGE_TOKEN: replace-me-with-random-token
+      BASIC_AUTH_USERNAME: owntracks
+      ALLOW_QUERY_TOKEN: "false"
+    ports:
+      - "127.0.0.1:33010:3010"
+    depends_on:
+      - mock-dawarich

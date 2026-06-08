@@ -1,0 +1,6 @@
+# Placeholder for a real, non-production Dawarich integration environment.
+#
+# Before implementing this file, inspect current upstream Dawarich Docker docs
+# and include required services such as PostgreSQL, Redis, and Sidekiq as
+# appropriate. Use throwaway local credentials only.
+services: {}
