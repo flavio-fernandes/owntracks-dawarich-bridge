@@ -151,6 +151,32 @@ Run the mock integration:
 integration/scripts/smoke-mock-dawarich.sh
 ```
 
+Run the real Dawarich integration with throwaway Docker volumes:
+
+```bash
+integration/scripts/smoke-real-dawarich.sh
+```
+
+The real integration starts Dawarich with PostgreSQL/PostGIS, Redis, Sidekiq,
+and the bridge. It creates a throwaway Dawarich user inside the Rails container,
+uses that user's generated API key, sends the sample POI through the bridge
+twice, and verifies Place creation plus dedupe. The final assertion lists
+Dawarich Places with the same command shape you can use while debugging:
+
+```bash
+curl -fsS \
+  "${DAWARICH_URL}/api/v1/places?api_key=${DAWARICH_API_KEY}" |
+  jq '.'
+```
+
+On ARM64 hosts, the script automatically uses the alternate PostGIS image
+recommended by Dawarich. You can also set it explicitly:
+
+```bash
+DAWARICH_POSTGIS_IMAGE=imresamu/postgis:17-3.5-alpine \
+  integration/scripts/smoke-real-dawarich.sh
+```
+
 ## Build
 
 ```bash

@@ -8,8 +8,10 @@ if [ -z "${url}" ]; then
   exit 1
 fi
 
-for attempt in $(seq 1 60); do
-  if curl -fsS "${url}" >/dev/null 2>&1; then
+health_url="${url%/}/api/v1/health"
+
+for attempt in $(seq 1 "${DAWARICH_WAIT_ATTEMPTS:-90}"); do
+  if curl -fsS "${health_url}" | jq -e '.status == "ok"' >/dev/null 2>&1; then
     echo "Dawarich responded at ${url}"
     exit 0
   fi

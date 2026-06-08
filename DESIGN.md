@@ -309,14 +309,15 @@ context and `integration/mock-dawarich/Dockerfile` as its Dockerfile. The mock
 package depends on the root `go.mod`; using only `integration/mock-dawarich` as
 the context will fail during `go build`.
 
-Real Dawarich integration should inspect current upstream Dawarich docs before
-implementation. Do not guess blindly. Keep it explicitly non-production and
-throwaway.
+Real Dawarich integration should use Dawarich's current self-hosting shape:
+Dawarich web, Sidekiq, PostgreSQL/PostGIS, and Redis. It must remain
+non-production and throwaway, with Docker volumes removed by the smoke script.
+The test should bootstrap a disposable Dawarich user inside the Rails container
+and use that user's generated API key instead of committing a static key.
 
 ## Open Decisions for Implementation Host
 
-- Confirm Dawarich `/api/v1/places` response shape and pagination behavior.
+- Continue watching Dawarich `/api/v1/places` response shape and pagination
+  behavior in the real integration.
 - Confirm whether a missing-lat/lon OwnTracks location should still be
   forwarded to Dawarich points.
-- Inspect current Dawarich Docker deployment docs before writing the real
-  integration compose file.
