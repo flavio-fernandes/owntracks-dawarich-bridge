@@ -5,9 +5,10 @@ configuration as sensitive.
 
 ## Reporting
 
-This is a private early-stage project. For now, report security issues directly
-to the repository owner. Replace this placeholder with a public reporting
-process before making the repository public.
+This is a private early-stage project. Report security issues directly to the
+repository owner through a trusted private channel. Do not include live
+coordinates, raw OwnTracks payloads, bridge tokens, or Dawarich API keys in the
+initial report.
 
 ## Sensitive Data
 
@@ -27,7 +28,12 @@ Sensitive data includes:
 
 To rotate `BRIDGE_TOKEN`:
 
-1. Generate a new strong random token on the Dawarich VM.
+1. Generate a new strong random token on the production host:
+
+   ```bash
+   openssl rand -hex 32
+   ```
+
 2. Update the bridge env file.
 3. Update OwnTracks Basic Auth password.
 4. Restart the bridge service.
@@ -39,7 +45,7 @@ To rotate `BRIDGE_TOKEN`:
 To rotate `DAWARICH_API_KEY`:
 
 1. Create or obtain a new Dawarich API key.
-2. Update the bridge env file on the VM.
+2. Update the bridge env file on the production host.
 3. Restart the bridge service.
 4. Send a fake POI test.
 5. Revoke the old API key.
@@ -54,6 +60,25 @@ Before sharing logs:
 - Remove exact coordinates.
 - Remove raw OwnTracks payloads.
 - Remove private hostnames, domains, and IPs if they are not needed.
+
+## Secret Handling
+
+Recommended production env file:
+
+```text
+/etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
+```
+
+Recommended permissions:
+
+```bash
+sudo chown root:root /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
+sudo chmod 0600 /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
+```
+
+Do not paste `BRIDGE_TOKEN` or `DAWARICH_API_KEY` into shell commands that will
+be stored in history. Use `sudoedit`, a password manager, or a local env file
+with restrictive permissions.
 
 ## Threat Model Notes
 

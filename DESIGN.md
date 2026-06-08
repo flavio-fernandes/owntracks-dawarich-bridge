@@ -70,6 +70,11 @@ Use environment variables only for v1.
 | `LOG_LEVEL` | `info` | no | `debug` enables more diagnostics |
 | `LOG_EXACT_LOCATION` | `false` | no | Exact lat/lon logging opt-in |
 
+Production operators should generate `BRIDGE_TOKEN` with a cryptographically
+secure random source and copy `DAWARICH_API_KEY` from Dawarich. See
+[README.md](README.md#production-secrets) for operator-facing commands. Keep
+generated secrets out of design examples and tests.
+
 ## Authentication Policy
 
 Accepted auth methods:
