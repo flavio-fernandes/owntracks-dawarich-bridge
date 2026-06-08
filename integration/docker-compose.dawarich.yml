@@ -1,6 +1,149 @@
-# Placeholder for a real, non-production Dawarich integration environment.
-#
-# Before implementing this file, inspect current upstream Dawarich Docker docs
-# and include required services such as PostgreSQL, Redis, and Sidekiq as
-# appropriate. Use throwaway local credentials only.
-services: {}
+networks:
+  dawarich:
+
+services:
+  dawarich_redis:
+    image: redis:7.4-alpine
+    command: >
+      redis-server
+      --save 900 1
+      --save 300 10
+      --appendonly no
+    networks:
+      - dawarich
+    volumes:
+      - dawarich_shared:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+
+  dawarich_db:
+    # Upstream currently recommends postgis/postgis on amd64. On ARM64 hosts,
+    # run with DAWARICH_POSTGIS_IMAGE=imresamu/postgis:17-3.5-alpine.
+    image: ${DAWARICH_POSTGIS_IMAGE:-postgis/postgis:17-3.5-alpine}
+    shm_size: 1G
+    networks:
+      - dawarich
+    volumes:
+      - dawarich_db_data:/var/lib/postgresql/data
+      - dawarich_shared:/var/shared
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: dawarich_development
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d dawarich_development"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+
+  dawarich_app:
+    image: freikin/dawarich:latest
+    networks:
+      - dawarich
+    ports:
+      - "127.0.0.1:33030:3000"
+    volumes:
+      - dawarich_public:/var/app/public
+      - dawarich_watched:/var/app/tmp/imports/watched
+      - dawarich_storage:/var/app/storage
+      - dawarich_db_data:/dawarich_db_data
+    stdin_open: true
+    tty: true
+    entrypoint: web-entrypoint.sh
+    command: ["bin/rails", "server", "-p", "3000", "-b", "::"]
+    environment: &dawarich_env
+      RAILS_ENV: production
+      REDIS_URL: redis://dawarich_redis:6379
+      DATABASE_HOST: dawarich_db
+      DATABASE_PORT: 5432
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: password
+      DATABASE_NAME: dawarich_development
+      APPLICATION_HOSTS: localhost,localhost:33030,::1,127.0.0.1,127.0.0.1:33030,dawarich_app,dawarich_app:3000
+      TIME_ZONE: UTC
+      APPLICATION_PROTOCOL: http
+      PROMETHEUS_EXPORTER_ENABLED: "false"
+      SECRET_KEY_BASE: throwaway-secret-key-base-for-integration-tests-only
+      RAILS_LOG_TO_STDOUT: "true"
+      SELF_HOSTED: "true"
+      STORE_GEODATA: "true"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO - http://127.0.0.1:3000/api/v1/health | grep -q '\"status\".*\"ok\"'",
+        ]
+      interval: 10s
+      retries: 30
+      start_period: 30s
+      timeout: 10s
+    depends_on:
+      dawarich_db:
+        condition: service_healthy
+        restart: true
+      dawarich_redis:
+        condition: service_healthy
+        restart: true
+
+  dawarich_sidekiq:
+    image: freikin/dawarich:latest
+    networks:
+      - dawarich
+    volumes:
+      - dawarich_public:/var/app/public
+      - dawarich_watched:/var/app/tmp/imports/watched
+      - dawarich_storage:/var/app/storage
+    stdin_open: true
+    tty: true
+    entrypoint: sidekiq-entrypoint.sh
+    command: ["sidekiq"]
+    environment:
+      <<: *dawarich_env
+      BACKGROUND_PROCESSING_CONCURRENCY: 5
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f sidekiq"]
+      interval: 10s
+      retries: 30
+      start_period: 30s
+      timeout: 10s
+    depends_on:
+      dawarich_db:
+        condition: service_healthy
+        restart: true
+      dawarich_redis:
+        condition: service_healthy
+        restart: true
+      dawarich_app:
+        condition: service_healthy
+        restart: true
+
+  owntracks-dawarich-bridge:
+    build:
+      context: ..
+      dockerfile: integration/Dockerfile.bridge
+    networks:
+      - dawarich
+    environment:
+      LISTEN_ADDR: 0.0.0.0:3010
+      DAWARICH_URL: http://dawarich_app:3000
+      DAWARICH_API_KEY: ${DAWARICH_API_KEY:-throwaway-api-key-bootstrap-placeholder}
+      BRIDGE_TOKEN: replace-me-with-random-token
+      BASIC_AUTH_USERNAME: owntracks
+      ALLOW_QUERY_TOKEN: "false"
+    ports:
+      - "127.0.0.1:33020:3010"
+    depends_on:
+      dawarich_app:
+        condition: service_healthy
+
+volumes:
+  dawarich_db_data:
+  dawarich_shared:
+  dawarich_public:
+  dawarich_watched:
+  dawarich_storage:

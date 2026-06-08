@@ -16,13 +16,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-          cache: true
+          # This module currently has no go.sum. Leave setup-go caching off until
+          # external module dependencies add one; otherwise Actions emits a cache
+          # warning for every run.
+          cache: false
 
       - name: Test
         run: scripts/test.sh
@@ -37,20 +40,28 @@ jobs:
           GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/owntracks-dawarich-bridge-linux-arm64 ./cmd/owntracks-dawarich-bridge
           GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/owntracks-dawarich-bridge-darwin-arm64 ./cmd/owntracks-dawarich-bridge
 
-  mock-integration:
-    name: Mock Dawarich smoke
+  integration:
+    name: ${{ matrix.target }} Dawarich smoke
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     needs: go
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: mock
+            command: integration/scripts/smoke-mock-dawarich.sh
+          - target: real
+            command: integration/scripts/smoke-real-dawarich.sh
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Show Docker versions
         run: |
           docker version
           docker compose version
 
-      - name: Run mock smoke test
-        run: integration/scripts/smoke-mock-dawarich.sh
+      - name: Run ${{ matrix.target }} smoke test
+        run: ${{ matrix.command }}
