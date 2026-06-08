@@ -48,8 +48,9 @@ integration/scripts/smoke-real-dawarich.sh
 scripts/build.sh
 ```
 
-In the Codex sandbox, `/home/ff/.cache/go-build` may be read-only. If Go fails
-with a build-cache error, keep the fix boring and put the cache under `/tmp`:
+In some sandboxes, the default Go build cache under the current user's home
+directory may be read-only. If Go fails with a build-cache error, keep the fix
+boring and put the cache under `/tmp`:
 
 ```bash
 GOCACHE=/tmp/go-build scripts/test.sh
@@ -83,7 +84,8 @@ Keep the docs aligned around these rules:
 - Generate `BRIDGE_TOKEN` with a secure random command such as
   `openssl rand -hex 32`.
 - Obtain `DAWARICH_API_KEY` from Dawarich; do not invent or commit one.
-- Keep `.env` and the systemd env file at `0600`.
+- Keep `.env` and the systemd env file root-owned and readable only by root;
+  prefer `0400` for steady state and use `0600` while editing if needed.
 - Keep `ALLOW_QUERY_TOKEN=false` for production unless compatibility requires
   it.
 - Never add real tokens, API keys, private domains, or live coordinates to this
