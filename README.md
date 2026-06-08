@@ -100,7 +100,7 @@ sudo install -d -m 0755 /etc/owntracks-dawarich-bridge
 sudo install -m 0600 packaging/systemd/owntracks-dawarich-bridge.env.example \
   /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
 sudoedit /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
-sudo chmod 0600 /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
+sudo chmod 0400 /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
 ```
 
 If you prefer to prepare a local `.env` for development, protect it before
@@ -240,8 +240,8 @@ Expected binary:
 dist/owntracks-dawarich-bridge
 ```
 
-Codex/sandbox note: if Go cannot create its default build cache under
-`/home/ff/.cache/go-build`, rerun checks with `GOCACHE=/tmp/go-build`.
+Sandbox note: if Go cannot create its default build cache under your home
+directory, rerun checks with `GOCACHE=/tmp/go-build`.
 
 ## Docker Image
 
@@ -251,6 +251,12 @@ The bridge image is published to GitHub Container Registry on every merge to
 ```text
 ghcr.io/flavio-fernandes/owntracks-dawarich-bridge:latest
 ```
+
+GitHub Container Registry packages default to private when first published,
+even when the source repository is public. After the first publish, make the
+package public in GitHub package settings so hosts can pull it without
+authentication. Future merges to `main` will update the same public `latest`
+tag.
 
 Run it with an env file:
 
@@ -262,8 +268,9 @@ docker run --rm \
 ```
 
 The default `LISTEN_ADDR=127.0.0.1:3010` is intended for a reverse proxy or
-Cloudflare Tunnel on the same host. Keep the env file at `0600`; it contains
-both `BRIDGE_TOKEN` and `DAWARICH_API_KEY`.
+Cloudflare Tunnel on the same host. Keep the env file readable only by root;
+`0400` is a good steady-state mode, and `0600` is acceptable while editing or
+rotating secrets.
 
 ## Run Locally
 
@@ -380,7 +387,7 @@ curl -fsS "${DAWARICH_URL}/api/v1/places?api_key=${DAWARICH_API_KEY}" | jq .
 - Bridge bound to localhost.
 - Strong random `BRIDGE_TOKEN`.
 - Dawarich API key stored only on the production host.
-- Env file permissions are `0600`.
+- Env file permissions are `0400` or `0600`, root-owned.
 - Logs do not expose exact coordinates.
 - Repository contains no secrets.
 

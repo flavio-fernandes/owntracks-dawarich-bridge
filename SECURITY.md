@@ -73,12 +73,13 @@ Recommended permissions:
 
 ```bash
 sudo chown root:root /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
-sudo chmod 0600 /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
+sudo chmod 0400 /etc/owntracks-dawarich-bridge/owntracks-dawarich-bridge.env
 ```
 
 Do not paste `BRIDGE_TOKEN` or `DAWARICH_API_KEY` into shell commands that will
 be stored in history. Use `sudoedit`, a password manager, or a local env file
-with restrictive permissions.
+with restrictive permissions. Use `0600` while editing or rotating secrets if
+that fits your editor workflow, then return to `0400` for steady state.
 
 ## Threat Model Notes
 
