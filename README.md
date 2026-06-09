@@ -365,6 +365,55 @@ Check Dawarich Places API:
 curl -fsS "${DAWARICH_URL}/api/v1/places?api_key=${DAWARICH_API_KEY}" | jq .
 ```
 
+
+## Dawarich database helper
+
+This repository includes an optional operational helper:
+
+    scripts/dawarich-places.sh
+
+The helper is intended for the Dawarich host where the PostgreSQL container is reachable through Docker. It reads the Dawarich database directly and is useful for answering questions such as:
+
+  * What places did I recently visit?
+  * What unique places have recent point activity?
+  * Which raw points are near a specific Dawarich Place?
+  * Did Dawarich link points through visits, or are they only geographically near a place?
+
+Default assumptions:
+
+    DB_CONTAINER=dawarich_db
+    DOCKER_CMD="sudo docker"
+    DEFAULT_LIMIT=100
+    DEFAULT_RADIUS_M=150
+
+Examples:
+
+    scripts/dawarich-places.sh latest
+
+    scripts/dawarich-places.sh latest --limit 25
+
+    scripts/dawarich-places.sh latest --include-suggested
+
+    scripts/dawarich-places.sh unique --limit 25
+
+    scripts/dawarich-places.sh unique --radius 100
+
+    scripts/dawarich-places.sh unique --include-suggested
+
+    scripts/dawarich-places.sh points Home
+
+    scripts/dawarich-places.sh points "Belvidere Assistance Living" --radius 100
+
+    scripts/dawarich-places.sh points 42 --limit 200
+
+    scripts/dawarich-places.sh diagnose Home
+
+The `latest` and `unique` commands hide places named exactly `Suggested place` by default. Use `--include-suggested` when you want to inspect Dawarich-generated suggested places too.
+
+The `points` command uses PostGIS radius matching against the place coordinates. This is intentionally different from `points-linked`, which only returns points already associated with Dawarich visit records.
+
+This script prints location history from the local database. Treat its output as sensitive and avoid pasting real home/work coordinates or raw timeline data into public issues, logs, screenshots, or documentation.
+
 ## Troubleshooting
 
 - `401 unauthorized`: check `BRIDGE_TOKEN`, `BASIC_AUTH_USERNAME`, Bearer
